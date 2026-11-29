@@ -62,8 +62,8 @@
     "templates": "Templates",
     "apiKeys": "Clés API",
     "messageTester": "Testeur de messages",
-
     "ai": "Approbations IA",
+    "compose": "Rédiger",
     "infrastructure": "Infrastructure",
     "plugins": "Plugins",
     "logs": "Journaux"
@@ -1052,7 +1052,15 @@
     "actions": {
       "approve": "Approuver et envoyer",
       "reject": "Rejeter",
-      "deletePattern": "Supprimer le modèle"
+      "deletePattern": "Supprimer le modèle",
+      "editDraft": "Modifier le brouillon",
+      "saveDraft": "Enregistrer le brouillon",
+      "cancelEdit": "Annuler",
+      "agent": "Agent",
+      "sendViaAgent": "Envoyer via l’agent",
+      "agentDelayHint": "Envoi dans 20 à 40 s après approbation (délai aléatoire pour éviter les signalements de spam)",
+      "agentSendFailed": "Échec de l’envoi en arrière-plan",
+      "agentWillSend": "Envoi…"
     },
     "empty": {
       "pendingTitle": "Aucune approbation en attente",
@@ -1081,7 +1089,66 @@
       "rejected": "Réponse rejetée",
       "rejectFailed": "Échec du rejet : {{message}}",
       "patternDeleted": "Modèle supprimé",
-      "patternDeleteFailed": "Échec de la suppression du modèle : {{message}}"
+      "patternDeleteFailed": "Échec de la suppression du modèle : {{message}}",
+      "editSuccess": "Brouillon mis à jour",
+      "editFailed": "Échec de la mise à jour du brouillon : {{message}}",
+      "refreshing": "Actualisation...",
+      "refreshSuccess": "File d’attente actualisée",
+      "refreshFailed": "Échec de l’actualisation : {{message}}",
+      "agentQueued": "Message mis en file pour votre approbation",
+      "agentFailed": "Échec de l’agent : {{message}}"
+    }
+  },
+  "compose": {
+    "title": "Rédiger",
+    "subtitle": "Indiquez en une phrase à qui et quoi écrire, peaufinez le brouillon jusqu’à ce qu’il soit juste, puis envoyez-le sur son WhatsApp.",
+    "newMessage": "Nouveau message",
+    "emptyHistory": "Aucun message pour l’instant.",
+    "delayNote": "Envoi… attend un court délai aléatoire pour éviter les signalements de spam sur WhatsApp.",
+    "sentAt": "Envoyé {{when}}.",
+    "noSession": {
+      "title": "Aucune session connectée",
+      "description": "Connectez d’abord une session WhatsApp — le rédacteur envoie depuis un vrai compte connecté."
+    },
+    "fields": {
+      "session": "Envoyer depuis",
+      "sessionPlaceholder": "Choisir une session",
+      "intent": "Que doit-il dire ?",
+      "refine": "Peaufiner le brouillon",
+      "intentPlaceholder": "ex. rédige un message au 917439163739 : je ne serai pas disponible demain",
+      "to": "À",
+      "draft": "Brouillon",
+      "revisions": "Vos instructions"
+    },
+    "errors": {
+      "recipientMissing": "Aucun numéro de téléphone dedans. Indiquez à qui c’est destiné, ex. « rédige un message au 917439163739 : je ne serai pas disponible demain »."
+    },
+    "actions": {
+      "generate": "Générer le brouillon",
+      "refine": "Peaufiner le brouillon",
+      "edit": "Modifier",
+      "save": "Enregistrer",
+      "cancel": "Annuler",
+      "send": "Envoyer sur WhatsApp",
+      "sending": "Envoi…",
+      "delete": "Supprimer"
+    },
+    "status": {
+      "drafting": "Rédaction",
+      "ready": "Prêt",
+      "sending": "Envoi",
+      "sent": "Envoyé",
+      "failed": "Échec"
+    },
+    "toasts": {
+      "drafted": "Brouillon prêt",
+      "draftFailed": "Échec de la rédaction : {{message}}",
+      "editSaved": "Brouillon enregistré",
+      "editFailed": "Échec de l’enregistrement : {{message}}",
+      "sent": "Message envoyé",
+      "sendFailed": "Échec de l’envoi : {{message}}",
+      "deleted": "Supprimé",
+      "deleteFailed": "Échec de la suppression : {{message}}"
     }
   }
 }

@@ -62,8 +62,8 @@
     "templates": "Templates",
     "apiKeys": "מפתחות API",
     "messageTester": "בדיקת הודעות",
-
     "ai": "אישורי AI",
+    "compose": "כתיבה",
     "infrastructure": "תשתית",
     "plugins": "תוספים",
     "logs": "לוגים"
@@ -1061,7 +1061,15 @@
     "actions": {
       "approve": "אישור ושליחה",
       "reject": "דחה",
-      "deletePattern": "מחק תבנית"
+      "deletePattern": "מחק תבנית",
+      "editDraft": "עריכת טיוטה",
+      "saveDraft": "שמירת טיוטה",
+      "cancelEdit": "ביטול",
+      "agent": "סוכן",
+      "sendViaAgent": "שליחה דרך הסוכן",
+      "agentDelayHint": "נשלח תוך 20–40 שניות לאחר אישור (עיכוב אקראי כדי למנוע סימני ספאם)",
+      "agentSendFailed": "השליחה ברקע נכשלה",
+      "agentWillSend": "שולח…"
     },
     "empty": {
       "pendingTitle": "אין אישורים בהמתנה",
@@ -1090,7 +1098,66 @@
       "rejected": "התשובה נדחתה",
       "rejectFailed": "הדחייה נכשלה: {{message}}",
       "patternDeleted": "התבנית נמחקה",
-      "patternDeleteFailed": "מחיקת התבנית נכשלה: {{message}}"
+      "patternDeleteFailed": "מחיקת התבנית נכשלה: {{message}}",
+      "editSuccess": "הטיוטה עודכנה",
+      "editFailed": "עדכון הטיוטה נכשל: {{message}}",
+      "refreshing": "מרענן...",
+      "refreshSuccess": "התור רוענן",
+      "refreshFailed": "הרענון נכשל: {{message}}",
+      "agentQueued": "ההודעה הוכנה לאישור שלך",
+      "agentFailed": "הסוכן נכשל: {{message}}"
+    }
+  },
+  "compose": {
+    "title": "כתיבה",
+    "subtitle": "ציינו במשפט אחד למי ולמה אתם רוצים לשלוח, שפרו את הטיוטה עד שתיראה נכונה, ואז שלחו אותה ל-WhatsApp.",
+    "newMessage": "הודעה חדשה",
+    "emptyHistory": "עדיין אין הודעות.",
+    "delayNote": "שולח… ממתין לעיכוב אקראי קצר כדי למנוע סימני ספאם ב-WhatsApp.",
+    "sentAt": "נשלחה ב-{{when}}.",
+    "noSession": {
+      "title": "אין הפעלה מחוברת",
+      "description": "תחברו קודם הפעלת WhatsApp — הכותב שולח מחשבון מחובר אמיתי."
+    },
+    "fields": {
+      "session": "שליחה מ",
+      "sessionPlaceholder": "בחרו הפעלה",
+      "intent": "מה היא צריכה לומר?",
+      "refine": "שיפור הטיוטה",
+      "intentPlaceholder": "למשל: כתוב הודעה ל-917439163739 שאני לא אהיה זמין מחר",
+      "to": "אל",
+      "draft": "טיוטה",
+      "revisions": "ההנחיות שלכם"
+    },
+    "errors": {
+      "recipientMissing": "אין כאן מספר טלפון. כתבו למי זה מיועד, למשל «כתוב הודעה ל-917439163739 שאני לא אהיה זמין מחר»."
+    },
+    "actions": {
+      "generate": "יצירת טיוטה",
+      "refine": "שיפור הטיוטה",
+      "edit": "עריכה",
+      "save": "שמירה",
+      "cancel": "ביטול",
+      "send": "שליחה ל-WhatsApp",
+      "sending": "שולח…",
+      "delete": "מחיקה"
+    },
+    "status": {
+      "drafting": "כותב",
+      "ready": "מוכן",
+      "sending": "שולח",
+      "sent": "נשלחה",
+      "failed": "נכשלה"
+    },
+    "toasts": {
+      "drafted": "הטיוטה מוכנה",
+      "draftFailed": "יצירת הטיוטה נכשלה: {{message}}",
+      "editSaved": "הטיוטה נשמרה",
+      "editFailed": "השמירה נכשלה: {{message}}",
+      "sent": "ההודעה נשלחה",
+      "sendFailed": "השליחה נכשלה: {{message}}",
+      "deleted": "נמחק",
+      "deleteFailed": "המחיקה נכשלה: {{message}}"
     }
   }
 }

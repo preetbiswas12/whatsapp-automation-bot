@@ -62,8 +62,8 @@
     "templates": "Templates",
     "apiKeys": "مفاتيح API",
     "messageTester": "اختبار الرسائل",
-
     "ai": "موافقات الذكاء الاصطناعي",
+    "compose": "إنشاء رسالة",
     "infrastructure": "البنية التحتية",
     "plugins": "الإضافات",
     "logs": "السجلات"
@@ -1067,7 +1067,15 @@
     "actions": {
       "approve": "موافقة وإرسال",
       "reject": "رفض",
-      "deletePattern": "حذف النمط"
+      "deletePattern": "حذف النمط",
+      "editDraft": "تعديل المسودة",
+      "saveDraft": "حفظ المسودة",
+      "cancelEdit": "إلغاء",
+      "agent": "الوكيل",
+      "sendViaAgent": "الإرسال عبر الوكيل",
+      "agentDelayHint": "سيُرسل خلال 20–40 ثانية بعد الموافقة (تأخير عشوائي لتجنب علامات الرسائل المزعجة)",
+      "agentSendFailed": "فشل الإرسال في الخلفية",
+      "agentWillSend": "جارٍ الإرسال…"
     },
     "empty": {
       "pendingTitle": "لا موافقات معلّقة",
@@ -1096,7 +1104,66 @@
       "rejected": "تم رفض الرد",
       "rejectFailed": "فشل الرفض: {{message}}",
       "patternDeleted": "تم حذف النمط",
-      "patternDeleteFailed": "فشل حذف النمط: {{message}}"
+      "patternDeleteFailed": "فشل حذف النمط: {{message}}",
+      "editSuccess": "تم تحديث المسودة",
+      "editFailed": "فشل تحديث المسودة: {{message}}",
+      "refreshing": "جارٍ التحديث...",
+      "refreshSuccess": "تم تحديث قائمة الانتظار",
+      "refreshFailed": "فشل التحديث: {{message}}",
+      "agentQueued": "تمت جدولة الرسالة لموافقتك",
+      "agentFailed": "فشل الوكيل: {{message}}"
+    }
+  },
+  "compose": {
+    "title": "إنشاء رسالة",
+    "subtitle": "اذكر الشخص وما تريد قوله في جملة واحدة، وحسّن المسودة حتى تبدو صحيحة، ثم أرسلها إلى واتساب.",
+    "newMessage": "رسالة جديدة",
+    "emptyHistory": "لا توجد رسائل بعد.",
+    "delayNote": "الإرسال… ينتظر تأخيرًا عشوائيًا قصيرًا لتجنب علامات الرسائل المزعجة في واتساب.",
+    "sentAt": "أُرسلت {{when}}.",
+    "noSession": {
+      "title": "لا توجد جلسة متصلة",
+      "description": "اربط جلسة واتساب أولًا — يرسل المُنشئ من حساب متصل حقيقي."
+    },
+    "fields": {
+      "session": "الإرسال من",
+      "sessionPlaceholder": "اختر جلسة",
+      "intent": "ماذا يجب أن تقول؟",
+      "refine": "تحسين المسودة",
+      "intentPlaceholder": "مثال: أنشئ رسالة إلى 917439163739 لن أكون متاحًا غدًا",
+      "to": "إلى",
+      "draft": "المسودة",
+      "revisions": "تعليماتك"
+    },
+    "errors": {
+      "recipientMissing": "لا يوجد رقم هاتف في النص. اذكر المرسَل إليه، مثل «أنشئ رسالة إلى 917439163739 لن أكون متاحًا غدًا»."
+    },
+    "actions": {
+      "generate": "إنشاء مسودة",
+      "refine": "تحسين المسودة",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "cancel": "إلغاء",
+      "send": "الإرسال إلى واتساب",
+      "sending": "جارٍ الإرسال…",
+      "delete": "حذف"
+    },
+    "status": {
+      "drafting": "جارٍ الإنشاء",
+      "ready": "جاهزة",
+      "sending": "جارٍ الإرسال",
+      "sent": "أُرسلت",
+      "failed": "فشل"
+    },
+    "toasts": {
+      "drafted": "المسودة جاهزة",
+      "draftFailed": "تعذر إنشاء المسودة: {{message}}",
+      "editSaved": "تم حفظ المسودة",
+      "editFailed": "تعذر الحفظ: {{message}}",
+      "sent": "تم إرسال الرسالة",
+      "sendFailed": "فشل الإرسال: {{message}}",
+      "deleted": "تم الحذف",
+      "deleteFailed": "تعذر الحذف: {{message}}"
     }
   }
 }

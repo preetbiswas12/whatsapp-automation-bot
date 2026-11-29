@@ -62,8 +62,8 @@
     "templates": "Modelli",
     "apiKeys": "Chiavi API",
     "messageTester": "Messaggio di prova",
-
     "ai": "Approvazioni IA",
+    "compose": "Componi",
     "infrastructure": "Infrastruttura",
     "plugins": "Plugin",
     "logs": "Log"
@@ -1052,7 +1052,15 @@
     "actions": {
       "approve": "Approva e invia",
       "reject": "Rifiuta",
-      "deletePattern": "Elimina modello"
+      "deletePattern": "Elimina modello",
+      "editDraft": "Modifica bozza",
+      "saveDraft": "Salva bozza",
+      "cancelEdit": "Annulla",
+      "agent": "Agente",
+      "sendViaAgent": "Invia tramite agente",
+      "agentDelayHint": "Verrà inviata tra 20–40 s dall’approvazione (ritardo casuale per evitare segnalazioni di spam)",
+      "agentSendFailed": "Invio in background non riuscito",
+      "agentWillSend": "Invio…"
     },
     "empty": {
       "pendingTitle": "Nessuna approvazione in attesa",
@@ -1081,7 +1089,66 @@
       "rejected": "Risposta rifiutata",
       "rejectFailed": "Rifiuto non riuscito: {{message}}",
       "patternDeleted": "Modello eliminato",
-      "patternDeleteFailed": "Eliminazione modello non riuscita: {{message}}"
+      "patternDeleteFailed": "Eliminazione modello non riuscita: {{message}}",
+      "editSuccess": "Bozza aggiornata",
+      "editFailed": "Aggiornamento della bozza non riuscito: {{message}}",
+      "refreshing": "Aggiornamento...",
+      "refreshSuccess": "Coda aggiornata",
+      "refreshFailed": "Aggiornamento non riuscito: {{message}}",
+      "agentQueued": "Messaggio messo in coda per la tua approvazione",
+      "agentFailed": "Agente non riuscito: {{message}}"
+    }
+  },
+  "compose": {
+    "title": "Componi",
+    "subtitle": "Indica in una frase a chi e cosa vuoi dire, rifinisci la bozza finché è giusta, poi inviala al suo WhatsApp.",
+    "newMessage": "Nuovo messaggio",
+    "emptyHistory": "Nessun messaggio ancora.",
+    "delayNote": "Invio… attende un breve ritardo casuale per evitare segnalazioni di spam su WhatsApp.",
+    "sentAt": "Inviato {{when}}.",
+    "noSession": {
+      "title": "Nessuna sessione connessa",
+      "description": "Connetti prima una sessione WhatsApp — il compositore invia da un account reale connesso."
+    },
+    "fields": {
+      "session": "Invia da",
+      "sessionPlaceholder": "Scegli una sessione",
+      "intent": "Cosa deve dire?",
+      "refine": "Rifinisci la bozza",
+      "intentPlaceholder": "es. scrivi un messaggio al 917439163739: domani non sarò disponibile",
+      "to": "A",
+      "draft": "Bozza",
+      "revisions": "Le tue istruzioni"
+    },
+    "errors": {
+      "recipientMissing": "Nessun numero di telefono qui. Indica a chi è destinato, es. «scrivi un messaggio al 917439163739: domani non sarò disponibile»."
+    },
+    "actions": {
+      "generate": "Genera bozza",
+      "refine": "Rifinisci bozza",
+      "edit": "Modifica",
+      "save": "Salva",
+      "cancel": "Annulla",
+      "send": "Invia su WhatsApp",
+      "sending": "Invio…",
+      "delete": "Elimina"
+    },
+    "status": {
+      "drafting": "Sto scrivendo",
+      "ready": "Pronta",
+      "sending": "Invio",
+      "sent": "Inviato",
+      "failed": "Non riuscito"
+    },
+    "toasts": {
+      "drafted": "Bozza pronta",
+      "draftFailed": "Creazione della bozza non riuscita: {{message}}",
+      "editSaved": "Bozza salvata",
+      "editFailed": "Salvataggio non riuscito: {{message}}",
+      "sent": "Messaggio inviato",
+      "sendFailed": "Invio non riuscito: {{message}}",
+      "deleted": "Eliminato",
+      "deleteFailed": "Eliminazione non riuscita: {{message}}"
     }
   }
 }

@@ -1,5 +1,5 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import type { ApprovalStatus } from '../ai-store.service';
+import type { ApprovalStatus, ComposeStatus } from '../ai-store.service';
 
 /**
  * Response shapes for the AI assistant REST surface. Defined as classes (not interfaces) because
@@ -36,7 +36,10 @@ export class AiApprovalItemDto {
   @ApiProperty({ enum: ['pending', 'approved', 'rejected', 'expired'], description: 'Approval state' })
   status!: ApprovalStatus;
 
-  @ApiProperty({ enum: ['draft', 'pattern', 'agent'], description: 'Draft origin: fresh LLM draft, pattern match, or agent prompt' })
+  @ApiProperty({
+    enum: ['draft', 'pattern', 'agent'],
+    description: 'Draft origin: fresh LLM draft, pattern match, or agent prompt',
+  })
   kind!: 'draft' | 'pattern' | 'agent';
 
   @ApiPropertyOptional({ description: 'Pattern id, present only for pattern-match drafts' })
@@ -59,6 +62,47 @@ export class AiApprovalItemDto {
 
   @ApiPropertyOptional({ description: 'When the draft was resolved (ISO 8601)' })
   resolvedAt?: string;
+}
+
+export class AiComposeSessionDto {
+  @ApiProperty({ description: 'Compose session id (uuid)' })
+  id!: string;
+
+  @ApiProperty({ description: 'Session the message will be sent from' })
+  sessionId!: string;
+
+  @ApiProperty({ description: 'Recipient phone number, digits only' })
+  targetPhone!: string;
+
+  @ApiPropertyOptional({ description: 'Recipient display name, when known' })
+  targetName?: string;
+
+  @ApiProperty({ description: "Resolved chat id: '<targetPhone>@c.us'" })
+  chatId!: string;
+
+  @ApiProperty({ description: "The operator's most recent instruction" })
+  intent!: string;
+
+  @ApiProperty({ description: 'Every instruction given this session, oldest first' })
+  revisions!: Array<{ intent: string; at: string }>;
+
+  @ApiProperty({ description: 'Current draft text. Hand-edits overwrite this in place.' })
+  draft!: string;
+
+  @ApiProperty({ enum: ['drafting', 'ready', 'sending', 'sent', 'failed'], description: 'Compose state' })
+  status!: ComposeStatus;
+
+  @ApiPropertyOptional({ description: 'When the message was sent (ISO 8601)' })
+  sentAt?: string;
+
+  @ApiPropertyOptional({ description: 'Error from a failed send' })
+  sendError?: string | null;
+
+  @ApiProperty({ description: 'When the compose session was created (ISO 8601)' })
+  createdAt!: string;
+
+  @ApiProperty({ description: 'When the compose session last changed (ISO 8601)' })
+  updatedAt!: string;
 }
 
 export class AiPatternDto {

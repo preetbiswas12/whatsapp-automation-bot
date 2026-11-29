@@ -257,7 +257,7 @@ export function AiApprovals() {
                 padding: '0.5rem 0.75rem', border: '1px solid var(--border, #e5e7eb)',
                 borderRadius: 'var(--radius-sm, 6px)', fontSize: '0.875rem',
                 fontFamily: 'inherit', color: 'var(--text-primary, #111827)',
-                background: 'var(--bg-input, #fff)',
+                background: 'var(--bg-white)',
               }}
             />
             <textarea
@@ -269,7 +269,7 @@ export function AiApprovals() {
                 width: '100%', boxSizing: 'border-box', padding: '0.5rem 0.75rem',
                 border: '1px solid var(--border, #e5e7eb)', borderRadius: 'var(--radius-sm, 6px)',
                 fontFamily: 'inherit', fontSize: '0.875rem',
-                color: 'var(--text-primary, #111827)', background: 'var(--bg-input, #fff)',
+                color: 'var(--text-primary, #111827)', background: 'var(--bg-white)',
                 resize: 'vertical', minHeight: '3rem',
               }}
             />
@@ -367,11 +367,13 @@ export function AiApprovals() {
                       <span className="ai-msg-label">{t('ai.card.draft')}</span>
                       {editingId === item.id ? (
                         <textarea
+                          // The caption above is a <span>, so it names the field only via aria-label.
+                          aria-label={t('ai.card.draft')}
                           style={{
                             width: '100%', boxSizing: 'border-box', marginTop: '0.25rem', padding: '0.5rem 0.625rem',
                             border: '1px solid var(--primary, #25d366)', borderRadius: 'var(--radius, 10px)',
                             fontFamily: 'inherit', fontSize: '0.875rem', color: 'var(--text-primary, #111827)',
-                            background: 'var(--bg-input, #fff)', resize: 'vertical', minHeight: '3rem',
+                            background: 'var(--bg-white)', resize: 'vertical', minHeight: '3rem',
                           }}
                           value={editText}
                           onChange={e => setEditText(e.target.value)}

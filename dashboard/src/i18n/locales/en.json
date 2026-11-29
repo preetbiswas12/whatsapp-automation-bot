@@ -63,6 +63,7 @@
     "apiKeys": "API Keys",
     "messageTester": "Message Tester",
     "ai": "AI Approvals",
+    "compose": "Compose",
     "infrastructure": "Infrastructure",
     "plugins": "Plugins",
     "logs": "Logs"
@@ -1095,6 +1096,58 @@
       "refreshFailed": "Failed to refresh: {{message}}",
       "agentQueued": "Message queued for your approval",
       "agentFailed": "Agent failed: {{message}}"
+    }
+  },
+  "compose": {
+    "title": "Compose",
+    "subtitle": "Name the person and what you want to say in one sentence, refine the draft until it reads right, then send it to their WhatsApp.",
+    "newMessage": "New message",
+    "emptyHistory": "No messages yet.",
+    "delayNote": "Sending… this waits out a short randomized delay to avoid WhatsApp spam flags.",
+    "sentAt": "Sent {{when}}.",
+    "noSession": {
+      "title": "No connected session",
+      "description": "Connect a WhatsApp session first — the composer sends from a real connected account."
+    },
+    "fields": {
+      "session": "Send from",
+      "sessionPlaceholder": "Choose a session",
+      "intent": "What should it say?",
+      "refine": "Refine the draft",
+      "intentPlaceholder": "e.g. draft a message to 917439163739 that I won't be available tomorrow",
+      "to": "To",
+      "draft": "Draft",
+      "revisions": "Your instructions"
+    },
+    "errors": {
+      "recipientMissing": "No phone number in that. Write who it goes to, e.g. “draft a message to 917439163739 that I won’t be available tomorrow”."
+    },
+    "actions": {
+      "generate": "Generate draft",
+      "refine": "Refine draft",
+      "edit": "Edit",
+      "save": "Save",
+      "cancel": "Cancel",
+      "send": "Send to WhatsApp",
+      "sending": "Sending…",
+      "delete": "Delete"
+    },
+    "status": {
+      "drafting": "Drafting",
+      "ready": "Ready",
+      "sending": "Sending",
+      "sent": "Sent",
+      "failed": "Failed"
+    },
+    "toasts": {
+      "drafted": "Draft ready",
+      "draftFailed": "Could not draft: {{message}}",
+      "editSaved": "Draft saved",
+      "editFailed": "Could not save: {{message}}",
+      "sent": "Message sent",
+      "sendFailed": "Send failed: {{message}}",
+      "deleted": "Deleted",
+      "deleteFailed": "Could not delete: {{message}}"
     }
   }
 }

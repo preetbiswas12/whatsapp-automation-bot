@@ -61,8 +61,8 @@
     "webhooks": "Webhooks",
     "apiKeys": "Chaves API",
     "messageTester": "Testador de mensagens",
-
     "ai": "Aprovações de IA",
+    "compose": "Redigir",
     "infrastructure": "Infraestrutura",
     "plugins": "Plugins",
     "logs": "Registros",
@@ -1052,7 +1052,15 @@
     "actions": {
       "approve": "Aprovar e enviar",
       "reject": "Rejeitar",
-      "deletePattern": "Excluir padrão"
+      "deletePattern": "Excluir padrão",
+      "editDraft": "Editar rascunho",
+      "saveDraft": "Salvar rascunho",
+      "cancelEdit": "Cancelar",
+      "agent": "Agente",
+      "sendViaAgent": "Enviar pelo agente",
+      "agentDelayHint": "Será enviado em 20–40 s após a aprovação (atraso aleatório para evitar marcas de spam)",
+      "agentSendFailed": "Falha no envio em segundo plano",
+      "agentWillSend": "Enviando…"
     },
     "empty": {
       "pendingTitle": "Nenhuma aprovação pendente",
@@ -1081,7 +1089,66 @@
       "rejected": "Resposta rejeitada",
       "rejectFailed": "Falha ao rejeitar: {{message}}",
       "patternDeleted": "Padrão excluído",
-      "patternDeleteFailed": "Falha ao excluir o padrão: {{message}}"
+      "patternDeleteFailed": "Falha ao excluir o padrão: {{message}}",
+      "editSuccess": "Rascunho atualizado",
+      "editFailed": "Falha ao atualizar o rascunho: {{message}}",
+      "refreshing": "Atualizando...",
+      "refreshSuccess": "Fila atualizada",
+      "refreshFailed": "Falha ao atualizar: {{message}}",
+      "agentQueued": "Mensagem na fila para sua aprovação",
+      "agentFailed": "Falha no agente: {{message}}"
+    }
+  },
+  "compose": {
+    "title": "Redigir",
+    "subtitle": "Diga em uma frase para quem e o que você quer enviar, refine o rascunho até ficar bom e depois envie para o WhatsApp da pessoa.",
+    "newMessage": "Nova mensagem",
+    "emptyHistory": "Nenhuma mensagem ainda.",
+    "delayNote": "Enviando… aguarda um breve atraso aleatório para evitar marcas de spam no WhatsApp.",
+    "sentAt": "Enviada em {{when}}.",
+    "noSession": {
+      "title": "Nenhuma sessão conectada",
+      "description": "Conecte primeiro uma sessão do WhatsApp — o redator envia de uma conta conectada real."
+    },
+    "fields": {
+      "session": "Enviar de",
+      "sessionPlaceholder": "Escolher uma sessão",
+      "intent": "O que ela deve dizer?",
+      "refine": "Refinar o rascunho",
+      "intentPlaceholder": "ex.: redija uma mensagem para 917439163739: não estarei disponível amanhã",
+      "to": "Para",
+      "draft": "Rascunho",
+      "revisions": "Suas instruções"
+    },
+    "errors": {
+      "recipientMissing": "Não há número de telefone ali. Escreva para quem é, ex.: «redija uma mensagem para 917439163739: não estarei disponível amanhã»."
+    },
+    "actions": {
+      "generate": "Gerar rascunho",
+      "refine": "Refinar rascunho",
+      "edit": "Editar",
+      "save": "Salvar",
+      "cancel": "Cancelar",
+      "send": "Enviar para o WhatsApp",
+      "sending": "Enviando…",
+      "delete": "Excluir"
+    },
+    "status": {
+      "drafting": "Redigindo",
+      "ready": "Pronto",
+      "sending": "Enviando",
+      "sent": "Enviada",
+      "failed": "Falhou"
+    },
+    "toasts": {
+      "drafted": "Rascunho pronto",
+      "draftFailed": "Falha ao redigir: {{message}}",
+      "editSaved": "Rascunho salvo",
+      "editFailed": "Falha ao salvar: {{message}}",
+      "sent": "Mensagem enviada",
+      "sendFailed": "Falha ao enviar: {{message}}",
+      "deleted": "Excluído",
+      "deleteFailed": "Falha ao excluir: {{message}}"
     }
   }
 }

@@ -1,11 +1,12 @@
-import { ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
+import { BadRequestException, ConflictException, Injectable, NotFoundException, Optional } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { ModuleRef } from '@nestjs/core';
+import { randomUUID } from 'node:crypto';
 import { createLogger } from '../../common/services/logger.service';
 import { PLUGIN_MESSAGE_PORT, type PluginMessagePort } from '../../core/plugins/plugin-host-ports';
 import { findBestMatch } from './ai-matcher';
 import { AiLlmService } from './ai-llm.service';
-import { AiApprovalItem, AiStoreService } from './ai-store.service';
+import { AiApprovalItem, AiComposeSession, AiStoreService } from './ai-store.service';
 
 /**
  * AI assistant orchestration — the former standalone ai-bot's processor + actions, running inside
@@ -46,6 +47,34 @@ interface AiApprovalSettings {
 const MAX_MESSAGE_AGE_SECONDS = 300;
 
 const sleep = (ms: number): Promise<void> => new Promise(resolve => setTimeout(resolve, ms));
+
+/**
+ * A subscriber number as it reads inside a natural-language instruction. The composer has no
+ * recipient field at all, so `draft a message to 917439163739 that I won't be available tomorrow`
+ * is the only place the number appears.
+ *
+ * `+`, spaces, dashes and parentheses are permitted between digits so `+91 97553 75666` matches as
+ * one number rather than three fragments. 9–15 digits once stripped is the window that keeps the
+ * obvious false positives out — an 8-digit date such as `2026-10-08` falls below it — while still
+ * covering every realistic national and international subscriber number.
+ */
+const INSTRUCTION_PHONE = /(?<![\d])\+?\d(?:[\s().-]*\d){8,14}(?!\d)/;
+
+/**
+ * Persona for {@link AiService.composeDraft}.
+ *
+ * Compose writes an OUTBOUND message to a named person, not a reply to whoever just wrote in, so
+ * the configured assistant persona produces the wrong shape — it opens with apologies and asks how
+ * it can help, addressed to someone the operator is messaging cold. The recipient arrives in the
+ * user turn as routing information and must stay out of the body: WhatsApp already knows who the
+ * message goes to, and text that quotes its own recipient's number reads like a bulk send.
+ */
+const COMPOSE_SYSTEM_PROMPT = [
+  'You write short, natural WhatsApp messages on behalf of an operator.',
+  'Return only the message body — no preamble, no subject line, no quotation marks around it.',
+  'Never include a phone number in the message text.',
+  'Match the requested tone and keep it to a few sentences unless asked for more.',
+].join('\n');
 
 /** Ported from ai-bot guards.js: per-chat cooldown so the bot never spams a conversation. */
 class Cooldown {
@@ -200,9 +229,7 @@ export class AiService {
     // STEP 2 — no pattern match: generate a fresh draft.
     this.logger.log('AI no pattern match, generating draft', { sessionId, chatId });
 
-    const history = this.store
-      .loadHistory(sessionId, chatId)
-      .map(t => ({ role: t.role, content: t.content }));
+    const history = this.store.loadHistory(sessionId, chatId).map(t => ({ role: t.role, content: t.content }));
 
     // Draft + both summaries can run concurrently; the FIFO queue serializes the HTTP calls but the
     // three (successful) calls preserve ordering free-tier friendly.
@@ -313,37 +340,294 @@ export class AiService {
     return this.store.getApproval(id)!;
   }
 
+  // ─── Compose: draft → refine → hand-edit → send ─────────────────────────────
+  //
+  // The composer is the ChatGPT-style counterpart to the inbound approval queue. Where an approval
+  // reacts to somebody who already messaged you, a compose session starts from a plain-language
+  // instruction ("draft a message to 917439163739 that I won't be in tomorrow") that carries its own
+  // recipient, and produces the message text. Every follow-up instruction revises the SAME draft in
+  // place — that is the whole point, and the reason this does not reuse `sendAgentMessage` (which
+  // mints a brand-new approval, and a brand-new LLM call, per submit). Hand-edits also write straight
+  // through to `draft`, so "edit" never re-enters the LLM.
+
+  /**
+   * Create a compose session, or refine an existing one.
+   *
+   * When `id` is omitted a new session is opened: the recipient is read out of `intent` unless
+   * `targetPhone` pins one explicitly. When `id` is supplied the existing draft, its revision
+   * history and its recipient are reused, and only the message is revised — so "make it shorter" or
+   * "add that it's an emergency" continues the conversation instead of restarting it.
+   */
+  async composeDraft(params: {
+    id?: string;
+    sessionId: string;
+    targetPhone?: string;
+    targetName?: string;
+    intent: string;
+  }): Promise<AiComposeSession> {
+    // Trimmed here rather than in the controller so both entry points (REST and any future caller)
+    // are held to the same rule. A whitespace-only instruction is a user error worth reporting
+    // before spending an LLM call on it.
+    const intent = params.intent?.trim();
+    if (!intent) throw new BadRequestException('intent must not be empty');
+
+    const sessionId = params.sessionId.trim();
+    if (!sessionId) throw new BadRequestException('sessionId must not be empty');
+
+    const existing = params.id ? this.store.getCompose(params.id) : null;
+    if (params.id && !existing) throw new NotFoundException('Compose session not found');
+
+    // Who this goes to, in order of authority:
+    //  1. an explicit `targetPhone` — an API caller pinning a recipient;
+    //  2. the session being refined — its recipient is settled, so an incidental number in a
+    //     refinement instruction ("…and mention order 12345678901") can never re-point the message;
+    //  3. the instruction itself — the composer's path, where the operator writes the number into
+    //     the sentence and never touches a recipient field.
+    const explicit = params.targetPhone?.trim();
+    let targetPhone: string;
+    if (explicit) targetPhone = this.normalizePhone(explicit);
+    else if (existing) targetPhone = existing.targetPhone;
+    else targetPhone = this.recipientFromInstruction(intent);
+    const chatId = `${targetPhone}@c.us`;
+
+    // Refusals to send on someone else's session are handled by the engine; a session that is not
+    // connected yet simply fails at send time with a clear error, which the UI surfaces as-is.
+    const now = new Date().toISOString();
+
+    // A refine that changes the recipient starts a new conversation: carrying revisions of a
+    // different recipient's message into this one would confuse the model.
+    const targetChanged = !!existing && existing.targetPhone !== targetPhone;
+    const base: AiComposeSession | null = targetChanged ? null : existing;
+    // Kept across a refine (it used to be dropped whenever the caller omitted the field), but
+    // cleared with the conversation when the recipient changes, since the name went with them.
+    const targetName = params.targetName?.trim() || base?.targetName;
+    const revisions = [...(base?.revisions ?? []), { intent, at: now }];
+
+    // Both turns name the recipient as routing information so the model never has to guess who it
+    // is writing for, and is told in the same breath to keep the number out of the body.
+    const routing = `Recipient: ${targetPhone} (routing only — never print this number in the message)`;
+    const draft = base?.draft
+      ? await this.llm.generateDraft(
+          this.composeHistory(base),
+          [routing, '', 'Current message:', '"""', base.draft, '"""', '', `New instruction: ${intent}`].join('\n'),
+          COMPOSE_SYSTEM_PROMPT,
+        )
+      : await this.llm.generateDraft(
+          [],
+          [routing, '', `Write the message this instruction asks for: ${intent}`].join('\n'),
+          COMPOSE_SYSTEM_PROMPT,
+        );
+
+    const composed: AiComposeSession = {
+      id: base?.id ?? randomUUID(),
+      sessionId,
+      targetPhone,
+      ...(targetName ? { targetName } : {}),
+      chatId,
+      intent,
+      revisions,
+      draft: draft.trim(),
+      status: 'ready',
+      createdAt: base?.createdAt ?? now,
+      updatedAt: now,
+    };
+    const saved = this.store.saveCompose(composed);
+    this.logger.log('AI compose draft ready', {
+      id: saved.id,
+      targetPhone,
+      revisions: revisions.length,
+      refined: Boolean(base),
+    });
+    return saved;
+  }
+
+  /**
+   * Read the recipient out of a natural-language instruction — with no recipient field anywhere in
+   * the composer, this is the single step that decides who the message is sent to.
+   *
+   * Deliberately deterministic rather than an LLM guess. Asked "who is this to?", a model will
+   * happily answer with a date, an order id, or a plausible number it invented, and every one of
+   * those sends the message to a stranger — a cost the few seconds an extra call would save does
+   * not justify. When nothing looks like a number we fail loudly instead and the operator writes
+   * the number into the sentence.
+   */
+  private recipientFromInstruction(intent: string): string {
+    const match = intent.match(INSTRUCTION_PHONE);
+    if (!match) {
+      throw new BadRequestException({
+        statusCode: 400,
+        error: 'Bad Request',
+        message:
+          'No phone number found in the instruction. Write the recipient into the message, e.g. ' +
+          '"draft a message to 917439163739 that I will not be available tomorrow".',
+        code: 'RECIPIENT_NOT_FOUND',
+      });
+    }
+    return this.normalizePhone(match[0]);
+  }
+
+  /**
+   * Conversation history for a refine call: every prior intent as a `user` turn, the current draft
+   * as the trailing `assistant` turn. Keeps the model anchored on what it already produced.
+   *
+   * Called with the session as it stood BEFORE the new instruction was appended, so ALL of its
+   * revisions belong here — the incoming instruction is passed separately as the final user message.
+   */
+  private composeHistory(session: AiComposeSession): Array<{ role: 'user' | 'assistant'; content: string }> {
+    const turns: Array<{ role: 'user' | 'assistant'; content: string }> = [];
+    for (const r of session.revisions) turns.push({ role: 'user', content: r.intent });
+    if (session.draft) turns.push({ role: 'assistant', content: session.draft });
+    return turns;
+  }
+
+  /** Overwrite the draft with the operator's hand-edited text. No LLM call. */
+  editCompose(id: string, draft: string): AiComposeSession {
+    const existing = this.store.getCompose(id);
+    if (!existing) throw new NotFoundException('Compose session not found');
+    if (existing.status === 'sending' || existing.status === 'sent') {
+      throw new ConflictException(`Cannot edit a compose session that is already ${existing.status}`);
+    }
+    const updated: AiComposeSession = {
+      ...existing,
+      draft,
+      status: 'ready',
+      updatedAt: new Date().toISOString(),
+    };
+    return this.store.saveCompose(updated);
+  }
+
+  /**
+   * Send the composed message to its recipient.
+   *
+   * Honors the same randomized 20–40s anti-spam delay the agent path uses, so a hand-composed
+   * message is indistinguishable from any other outbound send. The delay is awaited here (the
+   * caller is an HTTP request) — `sending` is persisted first so a page refresh mid-wait still shows
+   * the real state.
+   */
+  async sendCompose(id: string): Promise<AiComposeSession> {
+    const existing = this.store.getCompose(id);
+    if (!existing) throw new NotFoundException('Compose session not found');
+    if (existing.status === 'sending') throw new ConflictException('Already sending');
+    if (existing.status === 'sent') throw new ConflictException('Already sent');
+    if (!existing.draft.trim()) throw new BadRequestException('Draft is empty');
+
+    const bot = this.botSettings();
+    const delayMs = bot.agentSendMinMs + Math.floor(Math.random() * (bot.agentSendMaxMs - bot.agentSendMinMs));
+    this.store.saveCompose({ ...existing, status: 'sending', sendError: null, updatedAt: new Date().toISOString() });
+
+    try {
+      await sleep(delayMs);
+      await this.send(existing.sessionId, existing.chatId, existing.draft);
+      this.store.addAssistantMessage(existing.sessionId, existing.chatId, existing.draft, bot.maxHistoryPerChat);
+      const sent = this.store.saveCompose({
+        ...existing,
+        status: 'sent',
+        sentAt: new Date().toISOString(),
+        sendError: null,
+        updatedAt: new Date().toISOString(),
+      });
+      this.logger.log('AI compose sent', { id, chatId: existing.chatId, delayMs });
+      return sent;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      const failed = this.store.saveCompose({
+        ...existing,
+        status: 'failed',
+        sendError: message,
+        updatedAt: new Date().toISOString(),
+      });
+      this.logger.warn('AI compose send failed', { id, error: message });
+      return failed;
+    }
+  }
+
+  listComposeSessions(): AiComposeSession[] {
+    return this.store.listCompose();
+  }
+
+  getComposeSession(id: string): AiComposeSession {
+    const found = this.store.getCompose(id);
+    if (!found) throw new NotFoundException('Compose session not found');
+    return found;
+  }
+
+  deleteComposeSession(id: string): boolean {
+    return this.store.deleteCompose(id);
+  }
+
+  /**
+   * Normalize a recipient to bare digits.
+   *
+   * The dashboard's contact picker hands back jids like `919755375666@c.us`, and humans paste
+   * `+91 97553 75666`; both must collapse to the digits the engine addresses. A leading `+` and any
+   * non-digit are dropped. Digits are passed through untouched — no country-code guessing, since
+   * OpenWA cannot know the operator's default and silently prepending one would send to the wrong
+   * person.
+   */
+  private normalizePhone(raw: string): string {
+    const digits = String(raw ?? '').replace(/[^\d]/g, '');
+    if (!digits) throw new BadRequestException('targetPhone must contain digits');
+    return digits;
+  }
+
   /**
    * AI Agent: generate a draft reply targeting a specific phone number.
    * The prompt describes what to say; the LLM generates a concise message
    * which is queued for operator review (edit + approve).
+   *
+   * Superseded for new work by {@link composeDraft}, which refines in place instead of queueing a
+   * fresh approval per submit. Kept working because the approvals page still links to it.
    */
-  async sendAgentMessage(prompt: string, targetPhone: string): Promise<AiApprovalItem> {
-    const history = this.store.listApprovals().filter(a => a.status === 'approved').slice(-10);
+  async sendAgentMessage(prompt: string, targetPhone: string, sessionId?: string): Promise<AiApprovalItem> {
+    const history = this.store
+      .listApprovals()
+      .filter(a => a.status === 'approved')
+      .slice(-10);
     const contextHistory = history.map(a => ({ role: 'assistant' as const, content: a.draftReply }));
 
-    const systemPrompt = `You are a helpful WhatsApp assistant for OpenWA. Generate a short, friendly message to send to ${targetPhone}. The operator will review and approve before sending. Keep it concise (1-3 sentences). Match the tone of the prompt. Do NOT include reasoning or explanations — only the message text.`;
+    const target = this.normalizePhone(targetPhone);
 
-    const draft = await this.llm.generateDraft(contextHistory, prompt);
+    // The send needs a real session id. Fall back to the only connected session when the caller
+    // does not name one — the old hardcoded 'main' was a session *name*, never a session id, so
+    // every agent send failed at the engine with "session not found".
+    const resolvedSessionId = sessionId ?? this.resolveDefaultSessionId();
+    const systemPrompt = `You are a helpful WhatsApp assistant for OpenWA. Generate a short, friendly message to send to ${target}. The operator will review and approve before sending. Keep it concise (1-3 sentences). Match the tone of the prompt. Do NOT include reasoning or explanations — only the message text.`;
 
-    const chatId = `${targetPhone}@c.us`;
+    const draft = await this.llm.generateDraft(contextHistory, prompt, systemPrompt);
+
+    const chatId = `${target}@c.us`;
     const item = this.store.enqueue(
       {
-        sessionId: 'main',
+        sessionId: resolvedSessionId,
         sender: 'AI Agent',
         chatId,
         originalMessage: prompt,
         draftReply: draft.trim(),
-        summary: `Agent message to ${targetPhone}`,
+        summary: `Agent message to ${target}`,
         chatSummary: '',
         kind: 'agent',
-        targetPhone,
+        targetPhone: target,
         agentPrompt: prompt,
       },
       this.approvalSettings().maxPending,
     );
-    this.logger.log('AI agent draft queued', { id: item.id, targetPhone, draft: draft.slice(0, 80) });
+    this.logger.log('AI agent draft queued', { id: item.id, targetPhone: target, draft: draft.slice(0, 80) });
     return item;
+  }
+
+  /**
+   * Best-effort default session for callers that do not name one: the only session that is
+   * connected. Returns '' when there is no such session — the send then fails with the engine's own
+   * error rather than silently going to the wrong account.
+   */
+  private resolveDefaultSessionId(): string {
+    try {
+      const sessions = this.configService.get<Array<{ id: string; status: string }>>('sessions') ?? [];
+      const connected = sessions.find(s => s.status === 'ready' || s.status === 'connected');
+      return connected?.id ?? '';
+    } catch {
+      return '';
+    }
   }
 
   // ─── Read surfaces ─────────────────────────────────────────────────────────
@@ -425,7 +709,11 @@ export class AiService {
       }
       this.logger.log('AI auto-reply sent', { sessionId, chatId, patternMatch: Boolean(opts.patternMatch) });
     } catch (err) {
-      this.logger.warn('AI auto-reply failed', { sessionId, chatId, error: err instanceof Error ? err.message : String(err) });
+      this.logger.warn('AI auto-reply failed', {
+        sessionId,
+        chatId,
+        error: err instanceof Error ? err.message : String(err),
+      });
     }
   }
 

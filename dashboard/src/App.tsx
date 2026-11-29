@@ -24,6 +24,7 @@ const MessageTester = lazy(() => import('./pages/MessageTester').then(m => ({ de
 const Infrastructure = lazy(() => import('./pages/Infrastructure').then(m => ({ default: m.Infrastructure })));
 const Plugins = lazy(() => import('./pages/Plugins'));
 const AiApprovals = lazy(() => import('./pages/AiApprovals').then(m => ({ default: m.AiApprovals })));
+const AiCompose = lazy(() => import('./pages/AiCompose').then(m => ({ default: m.AiCompose })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -133,6 +134,7 @@ function AppContent() {
               {role === 'admin' && <Route path="logs" element={<Logs />} />}
               <Route path="message-tester" element={<MessageTester />} />
               <Route path="ai-approvals" element={<AiApprovals />} />
+              <Route path="ai-compose" element={<AiCompose />} />
               {role === 'admin' && <Route path="infrastructure" element={<Infrastructure />} />}
               {role === 'admin' && <Route path="plugins" element={<Plugins />} />}
               <Route path="*" element={<Navigate to="/" replace />} />

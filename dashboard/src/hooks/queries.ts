@@ -40,6 +40,7 @@ export const queryKeys = {
   aiStatus: ['ai', 'status'] as const,
   aiApprovals: ['ai', 'approvals'] as const,
   aiPatterns: ['ai', 'patterns'] as const,
+  aiCompose: ['ai', 'compose'] as const,
 };
 
 // ── Session Queries ───────────────────────────────────────────────────
@@ -456,6 +457,59 @@ export function useAiAgentMutation() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.aiApprovals });
       void queryClient.invalidateQueries({ queryKey: queryKeys.aiStatus });
+    },
+  });
+}
+
+// ─── Compose ─────────────────────────────────────────────────────────────────
+
+export function useAiComposeQuery() {
+  return useQuery({
+    queryKey: queryKeys.aiCompose,
+    queryFn: () => aiApi.listCompose(),
+  });
+}
+
+/** Draft a new message, or refine an existing one. Omitting `id` starts a new compose session. */
+export function useAiComposeDraftMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    // Derived from the API client so the two can never drift: there is deliberately no recipient
+    // field here — a new session reads the phone number out of `intent`, and a refine reuses the
+    // session's existing one.
+    mutationFn: (vars: Parameters<typeof aiApi.composeDraft>[0]) => aiApi.composeDraft(vars),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.aiCompose });
+    },
+  });
+}
+
+export function useAiComposeEditMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, draft }: { id: string; draft: string }) => aiApi.editCompose(id, draft),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.aiCompose });
+    },
+  });
+}
+
+export function useAiComposeSendMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => aiApi.sendCompose(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.aiCompose });
+    },
+  });
+}
+
+export function useAiComposeDeleteMutation() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => aiApi.deleteCompose(id),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.aiCompose });
     },
   });
 }

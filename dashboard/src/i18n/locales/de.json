@@ -62,8 +62,8 @@
     "templates": "Vorlagen",
     "apiKeys": "API-Schlüssel",
     "messageTester": "Nachrichtentester",
-
     "ai": "KI-Freigaben",
+    "compose": "Verfassen",
     "infrastructure": "Infrastruktur",
     "plugins": "Plugins",
     "logs": "Protokolle"
@@ -1052,7 +1052,15 @@
     "actions": {
       "approve": "Genehmigen & senden",
       "reject": "Ablehnen",
-      "deletePattern": "Muster löschen"
+      "deletePattern": "Muster löschen",
+      "editDraft": "Entwurf bearbeiten",
+      "saveDraft": "Entwurf speichern",
+      "cancelEdit": "Abbrechen",
+      "agent": "Agent",
+      "sendViaAgent": "Über Agent senden",
+      "agentDelayHint": "Wird 20–40 s nach der Freigabe gesendet (zufällige Verzögerung gegen Spam-Markierungen)",
+      "agentSendFailed": "Senden im Hintergrund fehlgeschlagen",
+      "agentWillSend": "Wird gesendet…"
     },
     "empty": {
       "pendingTitle": "Keine offenen Freigaben",
@@ -1081,7 +1089,66 @@
       "rejected": "Antwort abgelehnt",
       "rejectFailed": "Ablehnung fehlgeschlagen: {{message}}",
       "patternDeleted": "Muster gelöscht",
-      "patternDeleteFailed": "Muster konnte nicht gelöscht werden: {{message}}"
+      "patternDeleteFailed": "Muster konnte nicht gelöscht werden: {{message}}",
+      "editSuccess": "Entwurf aktualisiert",
+      "editFailed": "Entwurf konnte nicht aktualisiert werden: {{message}}",
+      "refreshing": "Wird aktualisiert...",
+      "refreshSuccess": "Warteschlange aktualisiert",
+      "refreshFailed": "Aktualisierung fehlgeschlagen: {{message}}",
+      "agentQueued": "Nachricht zur Freigabe eingereiht",
+      "agentFailed": "Agent fehlgeschlagen: {{message}}"
+    }
+  },
+  "compose": {
+    "title": "Verfassen",
+    "subtitle": "Nenne in einem Satz, an wen und was du schreiben willst, verfeinere den Entwurf, bis er passt, und sende ihn an WhatsApp.",
+    "newMessage": "Neue Nachricht",
+    "emptyHistory": "Noch keine Nachrichten.",
+    "delayNote": "Senden… wartet eine kurze zufällige Verzögerung, um Spam-Markierungen zu vermeiden.",
+    "sentAt": "Gesendet am {{when}}.",
+    "noSession": {
+      "title": "Keine verbundene Sitzung",
+      "description": "Verbinde zuerst eine WhatsApp-Sitzung — der Verfasser sendet von einem echten verbundenen Konto."
+    },
+    "fields": {
+      "session": "Senden von",
+      "sessionPlaceholder": "Sitzung wählen",
+      "intent": "Was soll die Nachricht sagen?",
+      "refine": "Entwurf verfeinern",
+      "intentPlaceholder": "z. B. Entwurf an 917439163739: Ich bin morgen nicht verfügbar",
+      "to": "An",
+      "draft": "Entwurf",
+      "revisions": "Deine Anweisungen"
+    },
+    "errors": {
+      "recipientMissing": "Keine Telefonnummer darin. Schreib, an wen es geht, z. B. „Entwurf an 917439163739: Ich bin morgen nicht verfügbar“."
+    },
+    "actions": {
+      "generate": "Entwurf erstellen",
+      "refine": "Entwurf verfeinern",
+      "edit": "Bearbeiten",
+      "save": "Speichern",
+      "cancel": "Abbrechen",
+      "send": "An WhatsApp senden",
+      "sending": "Wird gesendet…",
+      "delete": "Löschen"
+    },
+    "status": {
+      "drafting": "Wird erstellt",
+      "ready": "Bereit",
+      "sending": "Wird gesendet",
+      "sent": "Gesendet",
+      "failed": "Fehlgeschlagen"
+    },
+    "toasts": {
+      "drafted": "Entwurf bereit",
+      "draftFailed": "Entwurf konnte nicht erstellt werden: {{message}}",
+      "editSaved": "Entwurf gespeichert",
+      "editFailed": "Speichern fehlgeschlagen: {{message}}",
+      "sent": "Nachricht gesendet",
+      "sendFailed": "Senden fehlgeschlagen: {{message}}",
+      "deleted": "Gelöscht",
+      "deleteFailed": "Konnte nicht gelöscht werden: {{message}}"
     }
   }
 }

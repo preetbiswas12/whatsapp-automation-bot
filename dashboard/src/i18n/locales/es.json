@@ -61,8 +61,8 @@
     "webhooks": "Webhooks",
     "apiKeys": "Claves API",
     "messageTester": "Probador de mensajes",
-
     "ai": "Aprobaciones IA",
+    "compose": "Redactar",
     "infrastructure": "Infraestructura",
     "plugins": "Plugins",
     "logs": "Registros",
@@ -1052,7 +1052,15 @@
     "actions": {
       "approve": "Aprobar y enviar",
       "reject": "Rechazar",
-      "deletePattern": "Eliminar patrón"
+      "deletePattern": "Eliminar patrón",
+      "editDraft": "Editar borrador",
+      "saveDraft": "Guardar borrador",
+      "cancelEdit": "Cancelar",
+      "agent": "Agente",
+      "sendViaAgent": "Enviar con el agente",
+      "agentDelayHint": "Se enviará en 20–40 s tras la aprobación (retardo aleatorio para evitar marcas de spam)",
+      "agentSendFailed": "El envío en segundo plano falló",
+      "agentWillSend": "Enviando…"
     },
     "empty": {
       "pendingTitle": "Sin aprobaciones pendientes",
@@ -1081,7 +1089,66 @@
       "rejected": "Respuesta rechazada",
       "rejectFailed": "No se pudo rechazar: {{message}}",
       "patternDeleted": "Patrón eliminado",
-      "patternDeleteFailed": "No se pudo eliminar el patrón: {{message}}"
+      "patternDeleteFailed": "No se pudo eliminar el patrón: {{message}}",
+      "editSuccess": "Borrador actualizado",
+      "editFailed": "No se pudo actualizar el borrador: {{message}}",
+      "refreshing": "Actualizando...",
+      "refreshSuccess": "Cola actualizada",
+      "refreshFailed": "No se pudo actualizar: {{message}}",
+      "agentQueued": "Mensaje en cola para tu aprobación",
+      "agentFailed": "El agente falló: {{message}}"
+    }
+  },
+  "compose": {
+    "title": "Redactar",
+    "subtitle": "Indica en una frase a quién y qué quieres decir, refina el borrador hasta que quede bien y envíalo a su WhatsApp.",
+    "newMessage": "Mensaje nuevo",
+    "emptyHistory": "Aún no hay mensajes.",
+    "delayNote": "Al enviar… espera un breve retardo aleatorio para evitar marcas de spam en WhatsApp.",
+    "sentAt": "Enviado {{when}}.",
+    "noSession": {
+      "title": "No hay sesión conectada",
+      "description": "Conecta primero una sesión de WhatsApp — el redactor envía desde una cuenta real conectada."
+    },
+    "fields": {
+      "session": "Enviar desde",
+      "sessionPlaceholder": "Elegir una sesión",
+      "intent": "¿Qué debe decir?",
+      "refine": "Refinar el borrador",
+      "intentPlaceholder": "p. ej. redacta un mensaje a 917439163739: no estaré disponible mañana",
+      "to": "Para",
+      "draft": "Borrador",
+      "revisions": "Tus instrucciones"
+    },
+    "errors": {
+      "recipientMissing": "No hay número de teléfono. Escribe a quién va, p. ej. «redacta un mensaje a 917439163739: no estaré disponible mañana»."
+    },
+    "actions": {
+      "generate": "Generar borrador",
+      "refine": "Refinar borrador",
+      "edit": "Editar",
+      "save": "Guardar",
+      "cancel": "Cancelar",
+      "send": "Enviar a WhatsApp",
+      "sending": "Enviando…",
+      "delete": "Eliminar"
+    },
+    "status": {
+      "drafting": "Redactando",
+      "ready": "Listo",
+      "sending": "Enviando",
+      "sent": "Enviado",
+      "failed": "Fallo"
+    },
+    "toasts": {
+      "drafted": "Borrador listo",
+      "draftFailed": "No se pudo redactar: {{message}}",
+      "editSaved": "Borrador guardado",
+      "editFailed": "No se pudo guardar: {{message}}",
+      "sent": "Mensaje enviado",
+      "sendFailed": "Fallo al enviar: {{message}}",
+      "deleted": "Eliminado",
+      "deleteFailed": "No se pudo eliminar: {{message}}"
     }
   }
 }

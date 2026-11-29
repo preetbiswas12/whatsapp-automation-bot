@@ -62,8 +62,8 @@
     "templates": "Şablonlar",
     "apiKeys": "API Anahtarları",
     "messageTester": "Mesaj Test Aracı",
-
     "ai": "AI Onayları",
+    "compose": "Oluştur",
     "infrastructure": "Altyapı",
     "plugins": "Eklentiler",
     "logs": "Kayıtlar (Logs)"
@@ -1052,7 +1052,15 @@
     "actions": {
       "approve": "Onayla ve gönder",
       "reject": "Reddet",
-      "deletePattern": "Deseni sil"
+      "deletePattern": "Deseni sil",
+      "editDraft": "Taslağı düzenle",
+      "saveDraft": "Taslağı kaydet",
+      "cancelEdit": "İptal",
+      "agent": "Ajan",
+      "sendViaAgent": "Ajan ile gönder",
+      "agentDelayHint": "Onaydan 20–40 s sonra gönderilir (spam işaretlerini önlemek için rastgele gecikme)",
+      "agentSendFailed": "Arka planda gönderim başarısız",
+      "agentWillSend": "Gönderiliyor…"
     },
     "empty": {
       "pendingTitle": "Bekleyen onay yok",
@@ -1081,7 +1089,66 @@
       "rejected": "Yanıt reddedildi",
       "rejectFailed": "Reddetme başarısız: {{message}}",
       "patternDeleted": "Desen silindi",
-      "patternDeleteFailed": "Desen silinemedi: {{message}}"
+      "patternDeleteFailed": "Desen silinemedi: {{message}}",
+      "editSuccess": "Taslak güncellendi",
+      "editFailed": "Taslak güncellenemedi: {{message}}",
+      "refreshing": "Yenileniyor...",
+      "refreshSuccess": "Kuyruk yenilendi",
+      "refreshFailed": "Yenileme başarısız: {{message}}",
+      "agentQueued": "Onayınız için mesaj kuyruğa alındı",
+      "agentFailed": "Ajan başarısız: {{message}}"
+    }
+  },
+  "compose": {
+    "title": "Oluştur",
+    "subtitle": "Bir cümlede kime ve ne söylemek istediğini yaz, taslağı istediğin gibi olana kadar düzelt ve sonra WhatsApp'ına gönder.",
+    "newMessage": "Yeni mesaj",
+    "emptyHistory": "Henüz mesaj yok.",
+    "delayNote": "Gönderiliyor… WhatsApp spam işaretlerini önlemek için kısa bir rastgele gecikme bekliyor.",
+    "sentAt": "{{when}} gönderildi.",
+    "noSession": {
+      "title": "Bağlı oturum yok",
+      "description": "Önce bir WhatsApp oturumu bağlayın — oluşturucu gerçek, bağlı bir hesaptan gönderir."
+    },
+    "fields": {
+      "session": "Şuradan gönder",
+      "sessionPlaceholder": "Oturum seçin",
+      "intent": "Ne söylemeli?",
+      "refine": "Taslağı düzelt",
+      "intentPlaceholder": "örn. 917439163739 numarasına yarın müsait olmayacağım diye mesaj oluştur",
+      "to": "Kime",
+      "draft": "Taslak",
+      "revisions": "Talimatların"
+    },
+    "errors": {
+      "recipientMissing": "İçinde telefon numarası yok. Kime gittiğini yaz, örn. “917439163739 numarasına yarın müsait olmayacağım diye mesaj oluştur”."
+    },
+    "actions": {
+      "generate": "Taslak oluştur",
+      "refine": "Taslağı düzelt",
+      "edit": "Düzenle",
+      "save": "Kaydet",
+      "cancel": "İptal",
+      "send": "WhatsApp'a gönder",
+      "sending": "Gönderiliyor…",
+      "delete": "Sil"
+    },
+    "status": {
+      "drafting": "Yazılıyor",
+      "ready": "Hazır",
+      "sending": "Gönderiliyor",
+      "sent": "Gönderildi",
+      "failed": "Başarısız"
+    },
+    "toasts": {
+      "drafted": "Taslak hazır",
+      "draftFailed": "Taslak oluşturulamadı: {{message}}",
+      "editSaved": "Taslak kaydedildi",
+      "editFailed": "Kaydedilemedi: {{message}}",
+      "sent": "Mesaj gönderildi",
+      "sendFailed": "Gönderim başarısız: {{message}}",
+      "deleted": "Silindi",
+      "deleteFailed": "Silinemedi: {{message}}"
     }
   }
 }

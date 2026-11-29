@@ -1,0 +1,431 @@
+.ai-compose-page {
+  padding: 1.5rem;
+}
+
+.ai-compose-page .compose-layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .ai-compose-page .compose-layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── History rail ── */
+
+.ai-compose-page .compose-sidebar {
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius, 10px);
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  position: sticky;
+  top: 1rem;
+  max-height: calc(100vh - 4rem);
+}
+
+.ai-compose-page .compose-new-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px dashed var(--border, #e5e7eb);
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  color: var(--text-primary, #111827);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  cursor: pointer;
+}
+
+.ai-compose-page .compose-new-btn:hover:not(:disabled) {
+  border-color: var(--primary, #25d366);
+  color: var(--primary, #25d366);
+}
+
+.ai-compose-page .compose-new-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ai-compose-page .compose-history {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  overflow-y: auto;
+}
+
+.ai-compose-page .compose-history-empty {
+  margin: 0;
+  padding: 0.75rem 0.25rem;
+  font-size: 0.75rem;
+  color: var(--text-secondary, #6b7280);
+  text-align: center;
+}
+
+.ai-compose-page .compose-history-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1875rem;
+  padding: 0.5rem 1.75rem 0.5rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm, 6px);
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  color: var(--text-primary, #111827);
+}
+
+.ai-compose-page .compose-history-item:hover {
+  background: var(--bg-card-hover, #f8fafb);
+}
+
+.ai-compose-page .compose-history-item.active {
+  border-color: var(--primary, #25d366);
+  background: rgba(37, 211, 102, 0.07);
+}
+
+.ai-compose-page .compose-history-to {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-compose-page .compose-history-to svg {
+  flex-shrink: 0;
+  color: var(--text-secondary, #6b7280);
+}
+
+.ai-compose-page .compose-history-snippet {
+  font-size: 0.75rem;
+  color: var(--text-secondary, #6b7280);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ai-compose-page .compose-history-status {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  color: var(--text-secondary, #6b7280);
+}
+
+.ai-compose-page .compose-history-status.sent {
+  color: var(--primary, #25d366);
+}
+
+.ai-compose-page .compose-history-status.failed {
+  color: #ef4444;
+}
+
+.ai-compose-page .compose-history-status.sending {
+  color: #f59e0b;
+}
+
+.ai-compose-page .compose-history-delete {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: flex;
+  padding: 0.125rem;
+  border-radius: 4px;
+  color: var(--text-secondary, #6b7280);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.ai-compose-page .compose-history-item:hover .compose-history-delete,
+.ai-compose-page .compose-history-delete:focus-visible {
+  opacity: 1;
+}
+
+.ai-compose-page .compose-history-delete:hover {
+  color: #ef4444;
+  background: rgba(239, 68, 68, 0.1);
+}
+
+/* ── Main column ── */
+
+.ai-compose-page .compose-main {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  background: var(--bg-card, #fff);
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius, 10px);
+  padding: 1.25rem;
+}
+
+.ai-compose-page .compose-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  position: relative;
+}
+
+.ai-compose-page .compose-label {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  color: var(--text-secondary, #6b7280);
+}
+
+.ai-compose-page .compose-input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-sm, 6px);
+  /* --bg-white (not a fabricated --bg-input): it flips to #111827 in dark mode. A literal #fff
+     fallback here gives white-on-white, since color below resolves to --text-primary. */
+  background: var(--bg-white);
+  color: var(--text-primary, #111827);
+  font-family: inherit;
+  font-size: 0.875rem;
+}
+
+.ai-compose-page .compose-input:focus {
+  outline: 2px solid var(--primary, #25d366);
+  outline-offset: -1px;
+  border-color: var(--primary, #25d366);
+}
+
+.ai-compose-page .compose-input:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ai-compose-page .compose-textarea {
+  resize: vertical;
+  min-height: 3rem;
+}
+
+/* Inline refusal when the instruction named no phone number — sits under the box the operator
+   needs to fix, so it stays visible while they retype rather than timing out like a toast. */
+.ai-compose-page .compose-field-error {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--error-text, #dc2626);
+}
+
+.ai-compose-page .compose-textarea[aria-invalid='true'] {
+  border-color: var(--error, #dc2626);
+}
+
+.ai-compose-page .compose-generate {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.875rem;
+  border: none;
+  border-radius: var(--radius-sm, 6px);
+  background: var(--primary, #25d366);
+  color: #fff;
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-compose-page .compose-generate:hover:not(:disabled) {
+  background: var(--primary-hover, #1da851);
+}
+
+.ai-compose-page .compose-generate:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Draft ── */
+
+.ai-compose-page .compose-draft-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border, #e5e7eb);
+}
+
+.ai-compose-page .compose-draft-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+/* Who the sentence resolved to. Shown for confirmation, since nothing else in the form states it. */
+.ai-compose-page .compose-recipient {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--text-secondary, #6b7280);
+}
+
+.ai-compose-page .compose-recipient-label {
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted, #9ca3af);
+}
+
+.ai-compose-page .compose-recipient-number {
+  color: var(--text-primary, #111827);
+  font-variant-numeric: tabular-nums;
+  word-break: break-all;
+}
+
+.ai-compose-page .compose-draft-text {
+  margin: 0;
+  padding: 0.75rem;
+  border: 1px solid var(--border, #e5e7eb);
+  border-radius: var(--radius-sm, 6px);
+  background: var(--bg-white);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--text-primary, #111827);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ai-compose-page .compose-draft-editor {
+  border-color: var(--primary, #25d366);
+  line-height: 1.5;
+}
+
+.ai-compose-page .compose-draft-actions {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.ai-compose-page .compose-draft-actions .btn-primary,
+.ai-compose-page .compose-draft-actions .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.4375rem 0.75rem;
+  border-radius: var(--radius-sm, 6px);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ai-compose-page .compose-draft-actions .btn-primary {
+  border: none;
+  background: var(--primary, #25d366);
+  color: #fff;
+}
+
+.ai-compose-page .compose-draft-actions .btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover, #1da851);
+}
+
+.ai-compose-page .compose-draft-actions .btn-secondary {
+  border: 1px solid var(--border, #e5e7eb);
+  background: transparent;
+  color: var(--text-primary, #111827);
+}
+
+.ai-compose-page .compose-draft-actions .btn-secondary:hover:not(:disabled) {
+  border-color: var(--text-secondary, #6b7280);
+}
+
+.ai-compose-page .compose-draft-actions .btn-primary:disabled,
+.ai-compose-page .compose-draft-actions .btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ai-compose-page .compose-sent-badge,
+.ai-compose-page .compose-failed-badge {
+  padding: 0.125rem 0.4375rem;
+  border-radius: 999px;
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+
+.ai-compose-page .compose-sent-badge {
+  background: rgba(37, 211, 102, 0.12);
+  color: var(--primary, #25d366);
+}
+
+.ai-compose-page .compose-failed-badge {
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+}
+
+.ai-compose-page .compose-delay-note,
+.ai-compose-page .compose-sent-note,
+.ai-compose-page .compose-error-note {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+.ai-compose-page .compose-delay-note {
+  color: #f59e0b;
+}
+
+.ai-compose-page .compose-sent-note {
+  color: var(--text-secondary, #6b7280);
+}
+
+.ai-compose-page .compose-error-note {
+  color: #ef4444;
+  word-break: break-word;
+}
+
+/* ── Revisions ── */
+
+.ai-compose-page .compose-revisions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding-top: 0.875rem;
+  border-top: 1px solid var(--border, #e5e7eb);
+}
+
+.ai-compose-page .compose-revision {
+  margin: 0;
+  padding: 0.3125rem 0.5rem;
+  border-left: 2px solid var(--border, #e5e7eb);
+  font-size: 0.75rem;
+  color: var(--text-secondary, #6b7280);
+}
+
+.ai-compose-page .animate-spin {
+  animation: ai-compose-spin 1s linear infinite;
+}
+
+@keyframes ai-compose-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

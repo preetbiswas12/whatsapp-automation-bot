@@ -56,6 +56,39 @@ export interface ChatTurn {
   at: string;
 }
 
+/** Lifecycle of one outbound compose session. */
+export type ComposeStatus = 'drafting' | 'ready' | 'sending' | 'sent' | 'failed';
+
+/**
+ * One conversation in the composer: pick a recipient, state an intent in plain language, let the
+ * LLM draft, refine as many times as you like, hand-edit, then send. Persisted so a page reload (or
+ * a server restart mid-conversation) does not lose the draft.
+ */
+export interface AiComposeSession {
+  id: string;
+  /** Session the message will be sent from — the connected WhatsApp account. */
+  sessionId: string;
+  /** Recipient: digits only, no '+' and no '@c.us' suffix. */
+  targetPhone: string;
+  /** Resolved label for the recipient (saved contact name, or the raw number). */
+  targetName?: string;
+  /** Chat id the send will target: `<targetPhone>@c.us`. */
+  chatId: string;
+  /** The operator's latest plain-language instruction. */
+  intent: string;
+  /** Every intent the operator has given this session, oldest first. */
+  revisions: Array<{ intent: string; at: string }>;
+  /** Current draft text. Hand-edits overwrite this in place. */
+  draft: string;
+  status: ComposeStatus;
+  /** Set once sent; mirrors the message id the engine returned. */
+  sentAt?: string;
+  messageId?: string;
+  sendError?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 const STATUS: Record<'PENDING' | 'APPROVED' | 'REJECTED' | 'EXPIRED', ApprovalStatus> = {
   PENDING: 'pending',
   APPROVED: 'approved',
@@ -69,6 +102,7 @@ export class AiStoreService {
   private readonly aiDataDir: string;
   private readonly approvalsPath: string;
   private readonly patternsPath: string;
+  private readonly composePath: string;
   private readonly conversationsDir: string;
 
   constructor(configService: ConfigService) {
@@ -76,6 +110,7 @@ export class AiStoreService {
     this.aiDataDir = path.resolve(dataDir, 'ai');
     this.approvalsPath = path.join(this.aiDataDir, 'approvals.json');
     this.patternsPath = path.join(this.aiDataDir, 'patterns.json');
+    this.composePath = path.join(this.aiDataDir, 'compose.json');
     this.conversationsDir = path.join(this.aiDataDir, 'conversations');
     fs.mkdirSync(this.conversationsDir, { recursive: true });
   }
@@ -211,6 +246,41 @@ export class AiStoreService {
     item.customReply = customReply;
     this.writeJson(this.approvalsPath, approvals);
     return item;
+  }
+
+  // ─── Compose sessions ──────────────────────────────────────────────────────
+
+  listCompose(): AiComposeSession[] {
+    return this.readJson<AiComposeSession[]>(this.composePath, []);
+  }
+
+  getCompose(id: string): AiComposeSession | null {
+    return this.listCompose().find(c => c.id === id) ?? null;
+  }
+
+  /**
+   * Create a compose session, or replace the body of an existing one.
+   *
+   * A compose session is a scratchpad for one outbound message: the operator states an intent, the
+   * LLM drafts (and re-drafts on request) against the SAME session, and the operator hand-edits the
+   * text before sending. This is the store behind the "refine, don't restart" behaviour — every
+   * revision appends to `revisions` so the LLM can see what it already tried.
+   */
+  saveCompose(session: AiComposeSession): AiComposeSession {
+    const all = this.listCompose();
+    const idx = all.findIndex(c => c.id === session.id);
+    if (idx >= 0) all[idx] = session;
+    else all.unshift(session);
+    this.writeJson(this.composePath, all);
+    return session;
+  }
+
+  deleteCompose(id: string): boolean {
+    const all = this.listCompose();
+    const next = all.filter(c => c.id !== id);
+    if (next.length === all.length) return false;
+    this.writeJson(this.composePath, next);
+    return true;
   }
 
   // ─── Patterns ──────────────────────────────────────────────────────────────

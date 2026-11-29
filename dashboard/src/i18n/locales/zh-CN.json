@@ -62,8 +62,8 @@
     "templates": "Templates",
     "apiKeys": "API 密钥",
     "messageTester": "消息测试器",
-
     "ai": "AI 审批",
+    "compose": "撰写",
     "infrastructure": "基础设施",
     "plugins": "插件",
     "logs": "日志"
@@ -1052,7 +1052,15 @@
     "actions": {
       "approve": "批准并发送",
       "reject": "拒绝",
-      "deletePattern": "删除模式"
+      "deletePattern": "删除模式",
+      "editDraft": "编辑草稿",
+      "saveDraft": "保存草稿",
+      "cancelEdit": "取消",
+      "agent": "代理",
+      "sendViaAgent": "通过代理发送",
+      "agentDelayHint": "批准后 20–40 秒发送（随机延迟以避免垃圾信息标记）",
+      "agentSendFailed": "后台发送失败",
+      "agentWillSend": "发送中…"
     },
     "empty": {
       "pendingTitle": "没有待处理的审批",
@@ -1081,7 +1089,66 @@
       "rejected": "回复已拒绝",
       "rejectFailed": "拒绝失败：{{message}}",
       "patternDeleted": "模式已删除",
-      "patternDeleteFailed": "删除模式失败：{{message}}"
+      "patternDeleteFailed": "删除模式失败：{{message}}",
+      "editSuccess": "草稿已更新",
+      "editFailed": "更新草稿失败：{{message}}",
+      "refreshing": "刷新中...",
+      "refreshSuccess": "队列已刷新",
+      "refreshFailed": "刷新失败：{{message}}",
+      "agentQueued": "消息已排队等待你的批准",
+      "agentFailed": "代理失败：{{message}}"
+    }
+  },
+  "compose": {
+    "title": "撰写",
+    "subtitle": "用一句话说明发给谁、要说什么，把草稿改到满意，然后发送到对方的 WhatsApp。",
+    "newMessage": "新消息",
+    "emptyHistory": "还没有消息。",
+    "delayNote": "发送中… 会等待一段随机延迟，以避免 WhatsApp 的垃圾信息标记。",
+    "sentAt": "已于 {{when}} 发送。",
+    "noSession": {
+      "title": "没有已连接的会话",
+      "description": "请先连接一个 WhatsApp 会话——撰写器会从真实已连接的账号发送。"
+    },
+    "fields": {
+      "session": "发送账号",
+      "sessionPlaceholder": "选择一个会话",
+      "intent": "要说什么？",
+      "refine": "完善草稿",
+      "intentPlaceholder": "例如：给 917439163739 发一条说明天我不在的消息",
+      "to": "收件人",
+      "draft": "草稿",
+      "revisions": "你的指示"
+    },
+    "errors": {
+      "recipientMissing": "里面没有电话号码。请写明发给谁，例如“给 917439163739 发一条说明天我不在的消息”。"
+    },
+    "actions": {
+      "generate": "生成草稿",
+      "refine": "完善草稿",
+      "edit": "编辑",
+      "save": "保存",
+      "cancel": "取消",
+      "send": "发送到 WhatsApp",
+      "sending": "发送中…",
+      "delete": "删除"
+    },
+    "status": {
+      "drafting": "撰写中",
+      "ready": "就绪",
+      "sending": "发送中",
+      "sent": "已发送",
+      "failed": "失败"
+    },
+    "toasts": {
+      "drafted": "草稿已就绪",
+      "draftFailed": "生成草稿失败：{{message}}",
+      "editSaved": "草稿已保存",
+      "editFailed": "保存失败：{{message}}",
+      "sent": "消息已发送",
+      "sendFailed": "发送失败：{{message}}",
+      "deleted": "已删除",
+      "deleteFailed": "删除失败：{{message}}"
     }
   }
 }

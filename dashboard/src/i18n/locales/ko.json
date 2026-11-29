@@ -62,8 +62,8 @@
     "templates": "템플릿",
     "apiKeys": "API 키",
     "messageTester": "메시지 테스터",
-
     "ai": "AI 승인",
+    "compose": "작성",
     "infrastructure": "인프라",
     "plugins": "플러그인",
     "logs": "로그"
@@ -1052,7 +1052,15 @@
     "actions": {
       "approve": "승인 및 전송",
       "reject": "거부",
-      "deletePattern": "패턴 삭제"
+      "deletePattern": "패턴 삭제",
+      "editDraft": "초안 편집",
+      "saveDraft": "초안 저장",
+      "cancelEdit": "취소",
+      "agent": "에이전트",
+      "sendViaAgent": "에이전트로 보내기",
+      "agentDelayHint": "승인 후 20–40초 뒤 전송됩니다(스팸 표시를 피하기 위한 랜덤 지연)",
+      "agentSendFailed": "백그라운드 전송 실패",
+      "agentWillSend": "전송 중…"
     },
     "empty": {
       "pendingTitle": "대기 중인 승인이 없습니다",
@@ -1081,7 +1089,66 @@
       "rejected": "답변이 거부되었습니다",
       "rejectFailed": "거부 실패: {{message}}",
       "patternDeleted": "패턴이 삭제되었습니다",
-      "patternDeleteFailed": "패턴 삭제 실패: {{message}}"
+      "patternDeleteFailed": "패턴 삭제 실패: {{message}}",
+      "editSuccess": "초안이 업데이트되었습니다",
+      "editFailed": "초안 업데이트 실패: {{message}}",
+      "refreshing": "새로 고치는 중...",
+      "refreshSuccess": "대기열이 새로 고쳐졌습니다",
+      "refreshFailed": "새로 고치기 실패: {{message}}",
+      "agentQueued": "승인을 위해 메시지가 대기열에 추가되었습니다",
+      "agentFailed": "에이전트 실패: {{message}}"
+    }
+  },
+  "compose": {
+    "title": "작성",
+    "subtitle": "한 문장으로 누구에게 무엇을 보낼지 적고, 초안을 만족될 때까지 다듬은 다음 상대의 WhatsApp으로 보냅니다.",
+    "newMessage": "새 메시지",
+    "emptyHistory": "아직 메시지가 없습니다.",
+    "delayNote": "전송… WhatsApp 스팸 표시를 피하기 위해 짧은 랜덤 지연을 기다립니다.",
+    "sentAt": "{{when}}에 전송됨.",
+    "noSession": {
+      "title": "연결된 세션이 없음",
+      "description": "먼저 WhatsApp 세션을 연결하세요 — 작성기는 실제 연결된 계정에서 보냅니다."
+    },
+    "fields": {
+      "session": "보내는 세션",
+      "sessionPlaceholder": "세션 선택",
+      "intent": "무엇을 말해야 하나요?",
+      "refine": "초안 다듬기",
+      "intentPlaceholder": "예: 917439163739에게 내일은 부재한다는 메시지 작성",
+      "to": "받는 사람",
+      "draft": "초안",
+      "revisions": "내 지시"
+    },
+    "errors": {
+      "recipientMissing": "전화번호가 없습니다. 누구에게 보낼지 적어 주세요. 예: “917439163739에게 내일은 부재한다는 메시지 작성”."
+    },
+    "actions": {
+      "generate": "초안 만들기",
+      "refine": "초안 다듬기",
+      "edit": "편집",
+      "save": "저장",
+      "cancel": "취소",
+      "send": "WhatsApp으로 보내기",
+      "sending": "전송 중…",
+      "delete": "삭제"
+    },
+    "status": {
+      "drafting": "작성 중",
+      "ready": "준비됨",
+      "sending": "전송 중",
+      "sent": "전송됨",
+      "failed": "실패"
+    },
+    "toasts": {
+      "drafted": "초안 준비됨",
+      "draftFailed": "초안 작성 실패: {{message}}",
+      "editSaved": "초안 저장됨",
+      "editFailed": "저장 실패: {{message}}",
+      "sent": "메시지 전송됨",
+      "sendFailed": "전송 실패: {{message}}",
+      "deleted": "삭제됨",
+      "deleteFailed": "삭제 실패: {{message}}"
     }
   }
 }

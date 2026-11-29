@@ -63,7 +63,10 @@ async function fetchWithTimeout(url: string, opts: RequestInit, timeoutMs: numbe
 }
 
 /** Retry an async operation with exponential backoff + jitter (ported from ai-bot utils). */
-async function retry<T>(fn: () => Promise<T>, opts: { attempts: number; baseMs: number; shouldRetry: (err: unknown) => boolean }): Promise<T> {
+async function retry<T>(
+  fn: () => Promise<T>,
+  opts: { attempts: number; baseMs: number; shouldRetry: (err: unknown) => boolean },
+): Promise<T> {
   let lastErr: unknown;
   for (let attempt = 1; attempt <= opts.attempts; attempt++) {
     try {
@@ -130,7 +133,10 @@ export class AiLlmService {
 
   withLlmLock<T>(fn: () => Promise<T>): Promise<T> {
     const run = this.llmQueue.then(fn, fn);
-    this.llmQueue = run.then(() => undefined, () => undefined);
+    this.llmQueue = run.then(
+      () => undefined,
+      () => undefined,
+    );
     return run;
   }
 
@@ -140,7 +146,10 @@ export class AiLlmService {
     return out;
   }
 
-  private async chatHttp(messages: ChatMessage[], opts: { maxTokens?: number; temperature?: number; timeoutMs?: number } = {}): Promise<string> {
+  private async chatHttp(
+    messages: ChatMessage[],
+    opts: { maxTokens?: number; temperature?: number; timeoutMs?: number } = {},
+  ): Promise<string> {
     const s = this.settings();
     const body = JSON.stringify({
       model: s.model,
@@ -194,10 +203,10 @@ export class AiLlmService {
    *  triggers a background re-probe while the last known state is served immediately. */
   probeReachable(): Promise<boolean> {
     const s = this.settings();
-    if (!s.apiKey) {
-      this.reachableCache = { ok: false, at: Date.now(), error: 'AI_LLM_API_KEY is not configured' };
-      return Promise.resolve(false);
-    }
+    // No key is NOT a failure state: chatHttp only attaches the Authorization header when a key is
+    // configured, so an anonymous OpenAI-compatible gateway (e.g. kilo.ai's free model) serves real
+    // completions with none. Refusing to probe without one reported those gateways as permanently
+    // unreachable while drafts kept working. Probe either way and let the response decide.
     if (this.reachableCache && Date.now() - this.reachableCache.at < 60_000) {
       return Promise.resolve(this.reachableCache.ok);
     }
@@ -216,7 +225,7 @@ export class AiLlmService {
       const probeModels = async (): Promise<boolean> => {
         const res = await fetchWithTimeout(
           `${s.host}${s.modelsPath}`,
-          { method: 'GET', headers: { Authorization: `Bearer ${s.apiKey}` } },
+          { method: 'GET', headers: s.apiKey ? { Authorization: `Bearer ${s.apiKey}` } : {} },
           60_000,
         );
         return res.ok;
@@ -231,11 +240,17 @@ export class AiLlmService {
             `${s.host}${s.completionsPath}`,
             {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${s.apiKey}` },
+              headers: {
+                'Content-Type': 'application/json',
+                ...(s.apiKey ? { Authorization: `Bearer ${s.apiKey}` } : {}),
+              },
               // A system message is required: this gateway hangs on user-only requests.
               body: JSON.stringify({
                 model: s.model,
-                messages: [{ role: 'system', content: 'You are a helpful assistant.' }, { role: 'user', content: 'ping' }],
+                messages: [
+                  { role: 'system', content: 'You are a helpful assistant.' },
+                  { role: 'user', content: 'ping' },
+                ],
                 // A tiny but non-trivial budget: max_tokens: 1 can hang some local gateways.
                 max_tokens: 16,
                 stream: false,
@@ -265,9 +280,20 @@ export class AiLlmService {
 
   // ─── Generation helpers (ported from ai-bot llm.js) ─────────────────────────
 
-  async generateDraft(history: ChatMessage[], userMessage: string): Promise<string> {
+  /**
+   * Generate a reply draft.
+   *
+   * `systemPrompt` overrides the configured default (used by the compose flow, whose job is to write
+   * an outbound message to a named recipient rather than answer an inbound chat message). Omitting
+   * it keeps the assistant persona, which is what the inbound approval queue wants.
+   */
+  async generateDraft(history: ChatMessage[], userMessage: string, systemPrompt?: string): Promise<string> {
     const s = this.settings();
-    const messages: ChatMessage[] = [{ role: 'system', content: s.systemPrompt }, ...history, { role: 'user', content: userMessage }];
+    const messages: ChatMessage[] = [
+      { role: 'system', content: systemPrompt ?? s.systemPrompt },
+      ...history,
+      { role: 'user', content: userMessage },
+    ];
 
     let draft = await this.chat(messages);
 

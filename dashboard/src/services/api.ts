@@ -1463,6 +1463,24 @@ export interface AiPattern {
   lastUsed: string;
 }
 
+export type ComposeStatus = 'drafting' | 'ready' | 'sending' | 'sent' | 'failed';
+
+export interface AiComposeSession {
+  id: string;
+  sessionId: string;
+  targetPhone: string;
+  targetName?: string;
+  chatId: string;
+  intent: string;
+  revisions: Array<{ intent: string; at: string }>;
+  draft: string;
+  status: ComposeStatus;
+  sentAt?: string;
+  sendError?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 export interface AiStatus {
   enabled: boolean;
   approvalEnabled: boolean;
@@ -1493,4 +1511,27 @@ export const aiApi = {
   listPatterns: () => request<AiPattern[]>('/ai/patterns'),
   deletePattern: (id: string) =>
     request<void>(`/ai/patterns/${id}`, { method: 'DELETE' }),
+
+  // ── Compose: draft → refine → hand-edit → send ──
+  // `composeDraft` with no `id` opens a new session; with an `id` it revises that session's draft
+  // in place (the refine flow), which is why the composer never stacks up one approval per keystroke.
+  // There is no recipient field in the composer: the phone number is written into `intent` and the
+  // service reads it back out, so `targetPhone` is only sent to pin one explicitly (and a refine
+  // never needs it — the session keeps the recipient it was created with).
+  listCompose: () => request<AiComposeSession[]>('/ai/compose'),
+  composeDraft: (body: {
+    id?: string;
+    sessionId: string;
+    targetPhone?: string;
+    targetName?: string;
+    intent: string;
+  }) => request<AiComposeSession>('/ai/compose', { method: 'POST', body: JSON.stringify(body) }),
+  editCompose: (id: string, draft: string) =>
+    request<AiComposeSession>(`/ai/compose/${id}/edit`, {
+      method: 'POST',
+      body: JSON.stringify({ draft }),
+    }),
+  sendCompose: (id: string) =>
+    request<AiComposeSession>(`/ai/compose/${id}/send`, { method: 'POST' }),
+  deleteCompose: (id: string) => request<void>(`/ai/compose/${id}`, { method: 'DELETE' }),
 };
